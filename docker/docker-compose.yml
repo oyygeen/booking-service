@@ -1,0 +1,73 @@
+services:
+  php-fpm:
+    build: sourcefiles/php-fpm
+    container_name: ${PROJECT_NAME:-booking-service}-php-fpm
+    working_dir: /application
+    environment:
+      - PHP_WORKER_INSTALL_BCMATH=true
+    volumes:
+      - ./../:/application
+      - ./sourcefiles/php-fpm/php-ini-overrides.ini:/usr/local/etc/php/conf.d/99-overrides.ini
+    networks:
+      - internal
+    entrypoint: /usr/local/bin/entrypoint.sh
+    depends_on:
+      - pgsql
+      - rabbitmq
+      - redis
+
+  webserver:
+    image: nginx:alpine
+    container_name: ${PROJECT_NAME:-booking-service}-webserver
+    working_dir: /application
+    volumes:
+      - ./../:/application
+      - ./sourcefiles/nginx:/etc/nginx/conf.d
+    ports:
+      - "${WEB_PORT:-90}:80"
+    networks:
+      - internal
+
+  pgsql:
+    image: postgres:13
+    container_name: ${PROJECT_NAME:-booking-service}-pgsql
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-bs}
+      POSTGRES_USER: ${DB_USERNAME:-user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+    volumes:
+      - ./sourcefiles/pgsql:/tmp
+      - 'pg-data:/var/lib/postgresql/data'
+    ports:
+      - "${DB_PORT:-5444}:5432"
+    networks:
+      - internal
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ${PROJECT_NAME:-booking-service}-rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    networks:
+      - internal
+
+  redis:
+    image: redis:alpine
+    container_name: ${PROJECT_NAME:-booking-service}-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - internal
+
+volumes:
+  pg-data:
+    driver: local
+
+networks:
+  internal:
+    driver: bridge

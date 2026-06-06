@@ -1,0 +1,530 @@
+{
+  "info": {
+    "_postman_id": "7c4022ea-c742-4a19-aa75-f014692b2be7",
+    "name": "Booking API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40237723"
+  },
+  "item": [
+    {
+      "name": "Slots",
+      "item": [
+        {
+          "name": "[Success 200] Get slots",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const today = new Date();\r",
+                  "const formattedDate = today.toISOString().split('T')[0];\r",
+                  "\r",
+                  "pm.environment.set(\"current_date\", formattedDate);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "const roomId = response.data.room_id;\r",
+                  "const allSlots = response.data.slots;\r",
+                  "\r",
+                  "const availableSlot = allSlots.find(slot => slot.status === 'available');\r",
+                  "\r",
+                  "if (availableSlot) {\r",
+                  "    const cleanStart = availableSlot.started_at.replace(/\\s+/g, ' ').replace(/\\s*:\\s*/g, ':').trim();\r",
+                  "    const cleanEnd = availableSlot.ended_at.replace(/\\s+/g, ' ').replace(/\\s*:\\s*/g, ':').trim();\r",
+                  "\r",
+                  "    pm.environment.set(\"started_at\", cleanStart);\r",
+                  "    pm.environment.set(\"ended_at\", cleanEnd);\r",
+                  "}\r",
+                  "\r",
+                  "const bookedSlot = allSlots.find(slot => slot.status === 'booked');\r",
+                  "\r",
+                  "if (bookedSlot) {\r",
+                  "    const invalidStart = bookedSlot.started_at.replace(/\\s+/g, ' ').replace(/\\s*:\\s*/g, ':').trim();\r",
+                  "    const invalidEnd = bookedSlot.ended_at.replace(/\\s+/g, ' ').replace(/\\s*:\\s*/g, ':').trim();\r",
+                  "\r",
+                  "    pm.environment.set(\"invalid_started_at\", invalidStart);\r",
+                  "    pm.environment.set(\"invalid_ended_at\", invalidEnd);\r",
+                  "}\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", () => { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"1\",\r\n    \"date\": \"{{current_date}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/slots",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "slots"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Error 422] Get slots - Invalid date",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const yesterday = new Date();\r",
+                  "yesterday.setDate(yesterday.getDate() - 1);\r",
+                  "\r",
+                  "const formattedDate = yesterday.toISOString().split('T')[0];\r",
+                  "\r",
+                  "pm.environment.set(\"invalid_date\", formattedDate);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", () => { pm.response.to.have.status(422); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"1\",\r\n    \"date\": \"{{invalid_date}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/slots",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "slots"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create hold",
+      "item": [
+        {
+          "name": "[Success 201] Create hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{started_at}}\",\r\n    \"ended_at\": \"{{ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/hold",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "hold"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Error 422] Create hold - Booked time",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", () => { pm.response.to.have.status(422); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{invalid_started_at}}\",\r\n    \"ended_at\": \"{{invalid_ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/hold",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "hold"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Error 422] Create hold - Holded time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", () => { pm.response.to.have.status(422); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{started_at}}\",\r\n    \"ended_at\": \"{{ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/hold",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "hold"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Confirm booking",
+      "item": [
+        {
+          "name": "[Error 401] Confirm booking - Unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => { pm.response.to.have.status(401); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{started_at}}\",\r\n    \"ended_at\": \"{{ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/confirm",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Error 422] Confirm booking - Held by another user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", () => { pm.response.to.have.status(422); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{started_at}}\",\r\n    \"ended_at\": \"{{ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/confirm",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Success 201] Confirm booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"room_id\": \"{{room_id}}\",\r\n    \"started_at\": \"{{started_at}}\",\r\n    \"ended_at\": \"{{ended_at}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/bookings/confirm",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
